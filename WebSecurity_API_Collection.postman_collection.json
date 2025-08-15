@@ -1,0 +1,597 @@
+{
+	"info": {
+		"_postman_id": "web-security-api-collection",
+		"name": "Web Security API Collection",
+		"description": "Complete API collection for Spring Boot Web Security application with OTP authentication and JWT tokens",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "web-security"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Generate OTP",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phoneNumber\": \"{{phone_number}}\",\n    \"userType\": \"{{user_type}}\"\n}"
+                        },
+						"url": {
+							"raw": "{{base_url}}/api/auth/generate-otp",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"generate-otp"
+							]
+						},
+						"description": "Generate a 6-digit OTP for the given phone number. The OTP will be logged to console for demo purposes."
+					},
+					"response": []
+				},
+                {
+                    "name": "Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nbPhone\": \"{{phone_number}}\",\n  \"otp\": \"{{sample_otp}}\",\n  \"application\": \"mobile\",\n  \"privacy\": true,\n  \"userType\": \"{{user_type}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Validate OTP and return TokenWithUserDTO containing tokens, expiry and user details."
+                    },
+                    "response": [
+                        {
+                            "name": "200 OK",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                { "key": "Content-Type", "value": "application/json" }
+                            ],
+                            "body": "{\n  \"message\": \"OTP generated successfully : 123456\",\n  \"success\": true,\n  \"accessToken\": null,\n  \"refreshToken\": null,\n  \"isUser\": true\n}"
+                        }
+                    ]
+                },
+				{
+					"name": "Refresh Token",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"refreshToken\": \"{{refresh_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/refresh-token",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"refresh-token"
+							]
+						},
+                        "description": "Generate new access and refresh tokens using the existing refresh token. User type is extracted from the refresh token where available."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Public Endpoints",
+			"item": [
+				{
+					"name": "Service Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/auth/public/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"public",
+								"status"
+							]
+						},
+						"description": "Check if the authentication service is running."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Protected Endpoints",
+			"item": [
+				{
+					"name": "Home Page (Login Required)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								""
+							]
+						},
+						"description": "Default Spring Security login page. Requires authentication."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints that require authentication"
+		},
+        {
+            "name": "Product Categories",
+            "item": [
+                {
+                    "name": "Get All Product Categories",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+							"raw": "{{base_url}}/api/product-categories",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"product-categories"
+							]
+						},
+						"description": "Fetch all product categories"
+                    },
+                    "response": [
+                        {
+                            "name": "200 OK",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+                            "body": "{\n  \"user\": {\n    \"idUser\": 10,\n    \"nmFirst\": \"John\",\n    \"nmLast\": \"Doe\",\n    \"idEmail\": \"john.doe@example.com\",\n    \"nbPhone\": \"1234567890\",\n    \"userType\": \"CUSTOMER_MOBILE\",\n    \"role\": \"USER\",\n    \"adWork\": \"Work Addr\",\n    \"adHome\": \"Home Addr\",\n    \"adOther\": \"Other Addr\",\n    \"flActive\": true,\n    \"dtCreated\": \"2025-01-01T10:00:00\",\n    \"dtUpdated\": \"2025-01-01T10:00:00\"\n  },\n  \"token\": \"<access_token>\",\n  \"refreshToken\": \"<refresh_token>\",\n  \"tokenExpiry\": \"2025-01-01T12:00:00.000Z\",\n  \"idUser\": 10\n}"
+                        },
+                        {
+                            "name": "200 OK - User Not Found",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+                            "body": "{\n  \"user\": null,\n  \"token\": \"<access_token>\",\n  \"refreshToken\": \"<refresh_token>\",\n  \"tokenExpiry\": \"2025-01-01T12:00:00.000Z\",\n  \"idUser\": null\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "Create or Update Product Category",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"idProductCategory\": null,\n  \"txCategoryName\": \"Beverages\",\n  \"txSlug\": \"beverages\",\n  \"txDescription\": \"Short description\",\n  \"txLongDescription\": \"Long description...\",\n  \"txImageUrl\": \"https://example.com/img.jpg\",\n  \"txThumbnailUrl\": \"https://example.com/thumb.jpg\",\n  \"flActive\": true,\n  \"idUserCreated\": 1,\n  \"idUserUpdated\": 1,\n  \"idTenant\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/product-categories/createOrUpdateProductCategoryDetails",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "product-categories",
+                                "createOrUpdateProductCategoryDetails"
+                            ]
+                        },
+                        "description": "Create or update a product category"
+                    },
+                    "response": []
+                }
+			]
+		},
+        {
+            "name": "Products",
+            "item": [
+                {
+                    "name": "Get All Products",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+							"raw": "{{base_url}}/api/products",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products"
+							]
+						},
+						"description": "Fetch all products"
+                    },
+                    "response": [
+                        {
+                            "name": "200 OK",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+                            "body": "[\n  {\n    \"idProductCategory\": 1,\n    \"txCategoryName\": \"Beverages\",\n    \"txSlug\": \"beverages\",\n    \"txDescription\": \"Short description\",\n    \"txLongDescription\": \"Long description...\",\n    \"txImageUrl\": \"https://example.com/img.jpg\",\n    \"txThumbnailUrl\": \"https://example.com/thumb.jpg\",\n    \"flActive\": true,\n    \"idUserCreated\": 1,\n    \"dtCreated\": \"2025-01-01T10:00:00\",\n    \"idUserUpdated\": 1,\n    \"dtUpdated\": \"2025-01-01T10:00:00\",\n    \"idTenant\": 1\n  }\n]"
+                        }
+                    ]
+                },
+                {
+                    "name": "Get Products by Category",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "url": {
+							"raw": "{{base_url}}/api/products/category/{{product_category_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"category",
+								"{{product_category_id}}"
+							]
+						},
+						"description": "Fetch products filtered by product category ID"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create or Update Product",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"idProduct\": null,\n  \"idProductCategory\": 1,\n  \"nmProduct\": \"Sample Product\",\n  \"txSlug\": \"sample-product\",\n  \"txDescription\": \"Short description\",\n  \"txLongDescription\": \"Long description...\",\n  \"txImageUrl\": \"https://example.com/img.jpg\",\n  \"txThumbnailUrl\": \"https://example.com/thumb.jpg\",\n  \"nbMaxPrice\": 100.00,\n  \"nbDiscount\": 10.00,\n  \"nbSellingPrice\": 90.00,\n  \"flActive\": true,\n  \"idUserCreated\": 1,\n  \"idUserUpdated\": 1,\n  \"idTenant\": 1\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/products/createOrUpdateProductDetails",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "products",
+                                "createOrUpdateProductDetails"
+                            ]
+                        },
+                        "description": "Create or update a product"
+                    },
+                    "response": [
+                        {
+                            "name": "200 OK",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+                            "body": "{\n  \"idProductCategory\": 2,\n  \"txCategoryName\": \"Beverages\",\n  \"txSlug\": \"beverages\",\n  \"txDescription\": \"Short description\",\n  \"txLongDescription\": \"Long description...\",\n  \"txImageUrl\": \"https://example.com/img.jpg\",\n  \"txThumbnailUrl\": \"https://example.com/thumb.jpg\",\n  \"flActive\": true,\n  \"idUserCreated\": 1,\n  \"dtCreated\": \"2025-01-01T10:00:00\",\n  \"idUserUpdated\": 1,\n  \"dtUpdated\": \"2025-01-01T10:00:00\",\n  \"idTenant\": 1\n}"
+                        }
+                    ]
+                }
+			]
+		},
+        {
+            "name": "Users",
+            "item": [
+                {
+                    "name": "Create or Update User",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{access_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"idUser\": null,\n  \"nmFirst\": \"John\",\n  \"nmLast\": \"Doe\",\n  \"idEmail\": \"john.doe@example.com\",\n  \"nbPhone\": \"1234567890\",\n  \"userType\": \"CUSTOMER\",\n  \"role\": \"USER\",\n  \"adWork\": \"Work Addr\",\n  \"adHome\": \"Home Addr\",\n  \"adOther\": \"Other Addr\",\n  \"flActive\": true\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/users/createOrUpdateUserDetails",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users",
+                                "createOrUpdateUserDetails"
+                            ]
+                        },
+                        "description": "Create or update a user"
+                    },
+                    "response": [
+                        {
+                            "name": "200 OK",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+                            "body": "{\n  \"message\": \"Token refreshed successfully\",\n  \"success\": true,\n  \"accessToken\": \"<new_access_token>\",\n  \"refreshToken\": \"<new_refresh_token>\",\n  \"isUser\": true\n}"
+                        },
+                        {
+                            "name": "400 Bad Request - Invalid Refresh Token",
+                            "status": "Bad Request",
+                            "code": 400,
+                            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+                            "body": "{\n  \"message\": \"Invalid refresh token\",\n  \"success\": false,\n  \"accessToken\": null,\n  \"refreshToken\": null,\n  \"isUser\": false\n}"
+                        }
+                    ]
+                }
+            ]
+        },
+		{
+			"name": "Examples",
+			"item": [
+				{
+					"name": "Generate OTP - Valid Phone",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phoneNumber\": \"9876543210\",\n    \"userType\": \"{{user_type}}\"\n}"
+                        },
+						"url": {
+							"raw": "{{base_url}}/api/auth/generate-otp",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"generate-otp"
+							]
+						},
+						"description": "Example with a valid 10-digit phone number"
+					},
+					"response": []
+				},
+				{
+					"name": "Generate OTP - Invalid Phone",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phoneNumber\": \"123\",\n    \"userType\": \"{{user_type}}\"\n}"
+                        },
+						"url": {
+							"raw": "{{base_url}}/api/auth/generate-otp",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"generate-otp"
+							]
+						},
+						"description": "Example with an invalid phone number (less than 10 digits) - should return validation error"
+					},
+					"response": []
+				},
+                {
+                    "name": "Login - Success",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nbPhone\": \"1234567890\",\n  \"otp\": \"123456\",\n  \"application\": \"mobile\",\n  \"privacy\": true,\n  \"userType\": \"{{user_type}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Login example returning TokenWithUserDTO"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login - Invalid OTP",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nbPhone\": \"1234567890\",\n  \"otp\": \"999999\",\n  \"application\": \"mobile\",\n  \"privacy\": true,\n  \"userType\": \"{{user_type}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Login example with invalid OTP"
+                    },
+                    "response": []
+                }
+			],
+			"description": "Example requests showing different scenarios and validation cases"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Pre-request script to set up any required variables or headers",
+					"console.log('Making request to: ' + pm.request.url);"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Test script to validate responses",
+					"pm.test(\"Status code is 200 or 400\", function () {",
+					"    pm.expect(pm.response.code).to.be.oneOf([200, 400, 401, 403]);",
+					"});",
+					"",
+					"pm.test(\"Response has required fields\", function () {",
+					"    if (pm.response.code === 200) {",
+					"        const responseJson = pm.response.json();",
+					"        if (responseJson.message !== undefined) {",
+					"            pm.expect(responseJson.message).to.be.a('string');",
+					"        }",
+					"    }",
+					"}"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string",
+			"description": "Base URL for the Web Security API"
+		},
+		{
+			"key": "phone_number",
+			"value": "1234567890",
+			"type": "string",
+			"description": "Sample phone number for testing"
+		},
+        {
+            "key": "user_type",
+            "value": "CUSTOMER_MOBILE",
+            "type": "string",
+            "description": "Sample user type for testing"
+        },
+		{
+			"key": "sample_otp",
+			"value": "123456",
+			"type": "string",
+			"description": "Sample OTP for testing"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string",
+			"description": "JWT access token received after OTP validation"
+		},
+		{
+			"key": "refresh_token",
+			"value": "",
+			"type": "string",
+			"description": "Refresh token received after OTP validation"
+		}
+		,
+		{
+			"key": "product_category_id",
+			"value": "1",
+			"type": "string",
+			"description": "Sample product category ID"
+		}
+	]
+}

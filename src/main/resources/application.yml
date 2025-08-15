@@ -1,0 +1,43 @@
+# Server configuration
+server:
+  port: 8080
+
+logging:
+  level:
+    com:
+      example:
+        websecurity: DEBUG
+    org:
+      springframework:
+        security: INFO
+
+spring:
+  application: web-admin
+  admin:
+    datasource:
+      username: postgres
+      password: pgadmin
+      url: jdbc:postgresql://localhost:5432/web_app?currentSchema=web_admin
+      drivername:  org.postgresql.Driver
+      poolname: web-admin
+      poolsize: 20
+      minidle: 5
+      timeout: 20000
+      idletimeout: 300000
+    jpa:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: web_admin
+      
+  security:
+    user:
+      name: user
+      password: password
+ 
+# JWT Configuration
+jwt:
+  secret: your-secret-key-here-make-it-very-long-and-secure-for-production-use
+  access-token:
+    validity: 24h
+  refresh-token:
+    validity: 7d
